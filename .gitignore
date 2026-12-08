@@ -1,0 +1,6 @@
+node_modules/
+.vercel/
+.DS_Store
+qa/*.png
+*.log
+__pycache__/

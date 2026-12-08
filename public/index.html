@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>국장 단타 · 매매전략</title>
+  <meta name="description" content="5분봉·VWAP·EMA 9/21·거래량으로 단타 진입 기준을 자동 판정하고, 일봉 전략과 손절·익절 가격표를 함께 보여 주는 개인용 앱입니다." />
+  <meta name="theme-color" content="#0F172A" />
+  <meta name="color-scheme" content="dark light" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icon-192.png" sizes="192x192" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="국장 단타" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="brand-row">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">📈</div>
+          <div class="brand-txt">
+            <b>국장 단타</b>
+            <small id="hdrSub">5분봉 · VWAP · EMA 9/21 · 거래량</small>
+          </div>
+        </div>
+        <button type="button" class="icon-btn" id="installBtn" aria-label="홈 화면에 추가" hidden>📲</button>
+        <button type="button" class="icon-btn" id="themeBtn" aria-label="낮/밤 전환">🌙</button>
+      </div>
+
+      <div class="searchwrap">
+        <span class="mag" aria-hidden="true">🔍</span>
+        <input id="q" type="search" inputmode="search" autocomplete="off" autocapitalize="characters"
+               placeholder="종목명 또는 6자리 코드 (예: 루닛)" aria-label="종목 검색" />
+        <button type="button" class="clear" id="qClear" aria-label="검색어 지우기" hidden>✕</button>
+        <div class="sug" id="sug" role="listbox" aria-label="검색 결과"></div>
+      </div>
+
+      <div class="chips" id="chips" aria-label="빠른 종목"></div>
+
+      <nav class="tabs" id="tabs" role="tablist" aria-label="화면 선택">
+        <button type="button" class="tab on" data-tab="scalp" role="tab" aria-selected="true">🔥 단타 세팅</button>
+        <button type="button" class="tab" data-tab="strategy" role="tab" aria-selected="false">📈 일봉 전략</button>
+        <button type="button" class="tab" data-tab="fav" role="tab" aria-selected="false">★ 관심 <span class="cnt" id="favCnt">0</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- 🔥 단타 세팅 -->
+    <section id="view-scalp" role="tabpanel" aria-label="단타 세팅">
+      <div id="scalpBody">
+        <div class="card loadcard">
+          <div class="skel" style="width:40%"></div>
+          <div class="skel" style="width:70%;height:34px"></div>
+          <div class="skel" style="width:55%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 📈 일봉 전략 -->
+    <section id="view-strategy" role="tabpanel" aria-label="일봉 전략" hidden>
+      <div id="stratBody"></div>
+    </section>
+
+    <!-- ★ 관심 종목 -->
+    <section id="view-fav" role="tabpanel" aria-label="관심 종목" hidden>
+      <div id="favBody"></div>
+    </section>
+
+    <p class="foot">
+      네이버 금융 시세를 그대로 받아 계산한 참고 자료예요. 투자 판단과 책임은 본인에게 있습니다.
+      · <span id="verLine">v1.0</span>
+    </p>
+  </main>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

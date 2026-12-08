@@ -1,0 +1,14 @@
+{
+  "name": "kr-scalp-pwa",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "국장 단타 · 매매전략 — 5분봉 단타 세팅 + 일봉 전략 PWA (Vercel)",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "node scripts/dev-server.mjs 8787",
+    "test": "node tests/api.test.mjs",
+    "qa": "node tests/qa-shots.mjs",
+    "gen:stocklist": "python3 scripts/gen-stocklist.py"
+  }
+}

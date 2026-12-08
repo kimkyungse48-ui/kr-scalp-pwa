@@ -1,0 +1,24 @@
+{
+  "name": "국장 단타 · 매매전략",
+  "short_name": "국장 단타",
+  "description": "5분봉·VWAP·EMA 9/21·거래량으로 단타 진입 기준을 자동 판정하고, 일봉 전략과 손절·익절 가격표를 함께 보여 줍니다.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#0F172A",
+  "theme_color": "#0F172A",
+  "categories": ["finance", "utilities"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "단타 세팅", "short_name": "단타", "url": "/", "description": "5분봉 3조건 자동 판정" },
+    { "name": "관심 종목", "short_name": "관심", "url": "/?tab=fav", "description": "저장한 종목 시세" }
+  ]
+}

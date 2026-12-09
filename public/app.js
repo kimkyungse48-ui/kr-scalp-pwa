@@ -46,7 +46,8 @@
     lastOk: null,
     buy: '',
     sugTimer: null,
-    install: null
+    install: null,
+    reqSeq: 0
   };
 
   /* ───────────────────────────── 저장소 */
@@ -168,7 +169,9 @@
     closeSug();
     if (!code) return;
     if (code !== state.code) state.buy = ''; // 종목이 바뀌면 입력 매수가는 초기화
-    analyze(code, state.buy, {});
+    if (state.tab === 'fav') switchTab('scalp');
+    toast((name || code) + ' 불러오는 중…');
+    analyze(code, state.buy, { force: true });
   }
 
   /* ───────────────────────────── 분석 요청 */
@@ -185,15 +188,16 @@
     opts = opts || {};
     if (!code) return;
     if (state.busy && !opts.force) return;
-    state.code = code;
-    state.buy = buy && String(buy).replace(/[^0-9]/g, '') ? String(buy).replace(/[^0-9]/g, '') : '';
+    var mySeq = ++state.reqSeq;
+    var cleanBuy = buy && String(buy).replace(/[^0-9]/g, '') ? String(buy).replace(/[^0-9]/g, '') : '';
     setBusy(true);
     var url = '/api/analyze?code=' + encodeURIComponent(code);
-    if (state.buy) url += '&buy_price=' + encodeURIComponent(state.buy);
+    if (cleanBuy) url += '&buy_price=' + encodeURIComponent(cleanBuy);
 
     fetch(url)
       .then(function (r) { return r.json(); })
       .then(function (j) {
+        if (mySeq !== state.reqSeq) return;
         setBusy(false);
         if (!j || !j.ok) {
           var msg = (j && j.error) || '계산에 실패했어요.';
@@ -202,6 +206,8 @@
           render();
           return;
         }
+        state.code = j.analysis.code;
+        state.buy = cleanBuy;
         state.error = null;
         state.data = j.analysis;
         state.lastOk = new Date();
@@ -211,6 +217,7 @@
         if (!opts.silent) window.scrollTo({ top: 0, behavior: 'smooth' });
       })
       .catch(function () {
+        if (mySeq !== state.reqSeq) return;
         setBusy(false);
         var msg = navigator.onLine === false
           ? '인터넷이 끊겨 있어요. 연결을 확인하고 새로고침해 주세요.'
@@ -684,11 +691,7 @@
       if (open) {
         var f = state.favs[Number(open.getAttribute('data-open'))];
         if (!f) return;
-        var q = $('q');
-        if (q) q.value = f.name || f.code;
-        state.buy = '';
-        switchTab('scalp');
-        analyze(f.code, '', {});
+        pick(f.code, f.name || f.code);
       }
     });
   }

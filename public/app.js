@@ -523,7 +523,32 @@
 
     var baseLabel = d.plan.base === d.price ? '현재가 기준' : '입력가 기준';
 
+    var sw = d.swing;
+    var swingCard = '';
+    if (sw && sw.ok) {
+      var swChecks = (sw.checks || []).map(function (c) {
+        return '<div class="step' + (c.ok ? ' on' : '') + '">' +
+          '<div class="step-no">' + (c.ok ? '✓' : c.no) + '</div>' +
+          '<div class="step-txt"><b>' + esc(c.label) + '</b><small>' + esc(c.detail) + '</small></div>' +
+          '<div class="step-badge">' + esc(c.badge) + '</div></div>';
+      }).join('');
+      swingCard = '<div class="card">' +
+        '<div class="card-h"><h2>📐 스윙 20일 이격도</h2><span class="side">' + sw.passed + ' / ' + sw.total + ' 충족</span></div>' +
+        '<div class="strat-top"><span class="badge-tone ' + esc(sw.tone) + '">' + esc(sw.badge) + '</span>' +
+        '<span class="ratio"><span>이격도</span>' + Number(sw.disparity).toFixed(1) + '%</span></div>' +
+        '<p class="strat-act" style="margin-top:8px">' + esc(sw.summary) + '</p>' +
+        '<div class="steps" style="margin-top:10px">' + swChecks + '</div>' +
+      '</div>' +
+      '<details class="help"><summary>스윙 20일 이격도 보는 법</summary><div class="body">' +
+        '<b>공식</b>: 현재주가 ÷ 20일 이동평균선 × 100<br>' +
+        '<b>1) 과열 구간 (108~115% 이상)</b> — 20일선에서 너무 멀어져 단기 과열 가능성, 추격매수 주의.<br>' +
+        '<b>2) 눌림목 구간 (100~103% 부근)</b> — 상승 추세 유지 + 20일선 근처 조정, 조정 때 거래량 감소 후 반등 때 거래량·외인·기관 수급이 붙으면 후보.<br>' +
+        '<b>⚠️ 주의</b> — 20일선이 하락 중이면 이격도가 낮아도 무조건 저점이 아니에요.' +
+      '</div></details>';
+    }
+
     box.innerHTML = quoteCard(d, true) +
+      swingCard +
       '<div class="card">' +
         '<div class="strat-top"><span class="badge-tone ' + esc(s.tone) + '">' + esc(s.badge) + '</span>' +
         '<span class="ratio"><span>손익비</span>' + esc(s.ratio) + '</span></div>' +

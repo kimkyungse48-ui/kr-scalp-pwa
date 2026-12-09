@@ -102,6 +102,27 @@
   function isFav(code) {
     return state.favs.some(function (f) { return f.code === code; });
   }
+  function addFav(code, name, market) {
+    if (!code) return false;
+    if (isFav(code)) return false;
+    state.favs.push({ code: code, name: name || code, market: market || '' });
+    saveFavs();
+    return true;
+  }
+  function toggleFavItem(code, name, market) {
+    if (!code) return;
+    if (isFav(code)) {
+      state.favs = state.favs.filter(function (f) { return f.code !== code; });
+      toast((name || '종목') + '을 관심에서 뺐어요');
+    } else {
+      state.favs.push({ code: code, name: name || code, market: market || '' });
+      toast((name || '종목') + '을 관심에 저장했어요');
+    }
+    saveFavs();
+    if (state.tab === 'scalp') renderScalp();
+    else if (state.tab === 'strategy') renderStrategy();
+    else renderFavs();
+  }
 
   /* ───────────────────────────── 상단 칩 · 검색 */
   function renderChips() {
@@ -246,12 +267,18 @@
     var cls = toneOf(d.change);
     var live = d.status === 'OPEN';
     var t = d.tradedAt ? d.tradedAt.replace('T', ' ').slice(0, 16) : '';
+    var fav = isFav(d.code);
     return '<div class="card">' +
-      '<div class="q-meta">' +
-        '<span class="tag accent">' + esc(d.code) + '</span>' +
-        '<span class="tag">' + esc(d.market) + '</span>' +
-        (d.type && d.type !== 'stock' ? '<span class="tag">' + esc(String(d.type).toUpperCase()) + '</span>' : '') +
-        '<span class="tag' + (live ? ' live' : '') + '">' + (live ? '● 장중' : '장 마감') + '</span>' +
+      '<div class="q-head">' +
+        '<div class="q-meta">' +
+          '<span class="tag accent">' + esc(d.code) + '</span>' +
+          '<span class="tag">' + esc(d.market) + '</span>' +
+          (d.type && d.type !== 'stock' ? '<span class="tag">' + esc(String(d.type).toUpperCase()) + '</span>' : '') +
+          '<span class="tag' + (live ? ' live' : '') + '">' + (live ? '● 장중' : '장 마감') + '</span>' +
+        '</div>' +
+        '<button type="button" class="fav-pill' + (fav ? ' on' : '') + '" data-fav-toggle="1">' +
+          (fav ? '★ 관심 중' : '☆ 관심 저장') +
+        '</button>' +
       '</div>' +
       '<div class="q-name">' + esc(d.name) + '</div>' +
       '<div class="q-price ' + cls + '">' + won(d.price) + '</div>' +
@@ -373,7 +400,10 @@
         '<div class="sub">' + esc(sc.message || '5분봉 데이터가 부족해 자동 판정을 못 했어요.') +
         '<br>거래가 적은 종목이거나 장 시작 전이면 5분봉이 아직 없을 수 있어요. 잠시 뒤 새로고침해 보세요.</div>' +
         controlsHtml() +
-        '</div>' + helpHtml();
+        '</div>' +
+        '<div class="card"><button type="button" class="btn grow" data-fav-toggle="1" style="width:100%">' +
+        (fav ? '★ 관심 종목에서 빼기' : '☆ 관심 종목에 저장') + '</button></div>' +
+        helpHtml();
       box.innerHTML = html;
       bindDynamic();
       return;
@@ -530,9 +560,24 @@
   function renderFavs() {
     var box = $('favBody');
     if (!box) return;
+    var cur = state.data;
+    var quickAdd = (cur && !isFav(cur.code))
+      ? '<button type="button" class="btn primary grow" id="favAddCur" style="width:100%;margin-bottom:10px">+ 지금 보는 ' + esc(cur.name) + ' 바로 추가</button>'
+      : '';
+    var addCard = '<div class="card">' +
+      '<div class="card-h"><h2>➕ 관심 종목 추가</h2><span class="side">검색해서 바로 저장</span></div>' +
+      quickAdd +
+      '<div class="fav-add-wrap">' +
+        '<input id="favSearch" type="search" inputmode="search" autocomplete="off" placeholder="추가할 종목명 또는 6자리 코드 입력" aria-label="관심 종목 추가 검색" />' +
+      '</div>' +
+      '<div id="favSug"></div>' +
+      '</div>';
+
     if (!state.favs.length) {
-      box.innerHTML = '<div class="card empty"><div class="ee">★</div><h3>저장한 종목이 없어요</h3>' +
-        '<p>종목을 열고 <b>☆ 관심 종목에 저장</b>을 누르면<br>여기에 모여요.</p></div>';
+      box.innerHTML = addCard +
+        '<div class="card empty"><div class="ee">★</div><h3>저장한 종목이 없어요</h3>' +
+        '<p>위에서 종목을 검색해 추가하거나,<br>종목 화면 위쪽 <b>☆ 관심 저장</b>을 누르면 여기에 모여요.</p></div>';
+      bindFavAdd();
       return;
     }
     var rows = state.favs.map(function (f, i) {
@@ -545,19 +590,86 @@
         '<button type="button" class="delx" data-del="' + i + '" aria-label="' + esc(f.name || f.code) + ' 삭제">삭제</button>' +
       '</div>';
     }).join('');
-    box.innerHTML = '<div class="card">' +
+    box.innerHTML = addCard +
+      '<div class="card">' +
       '<div class="card-h"><h2>★ 관심 종목</h2><span class="side" id="favTime">불러오는 중…</span></div>' +
       rows + '</div>' +
       '<div class="ctrl"><button type="button" class="btn grow" id="favRefresh" style="width:100%">🔄 시세 새로고침</button></div>';
+    bindFavAdd();
     loadFavQuotes();
 
     var rb = $('favRefresh');
     if (rb) rb.addEventListener('click', loadFavQuotes);
   }
 
+  function bindFavAdd() {
+    var addCur = $('favAddCur');
+    if (addCur) addCur.addEventListener('click', function () {
+      if (!state.data) return;
+      var d = state.data;
+      if (addFav(d.code, d.name, d.market)) {
+        toast(d.name + '을 관심에 저장했어요');
+        renderFavs();
+      }
+    });
+    var inp = $('favSearch');
+    var sug = $('favSug');
+    if (!inp || !sug) return;
+    var timer = null;
+    function renderFavSug(list) {
+      if (!list || !list.length) { sug.innerHTML = ''; return; }
+      sug.innerHTML = '<div class="fav-sug">' + list.map(function (r) {
+        var added = isFav(r.code);
+        return '<button type="button" data-fadd-code="' + esc(r.code) + '" data-fadd-name="' + esc(r.name) + '" data-fadd-mkt="' + esc(r.market || '') + '">' +
+          '<span class="sn">' + esc(r.name) + '</span>' +
+          '<span class="sc">' + esc(r.code) + (added ? ' · 저장됨' : ' · + 추가') + '</span></button>';
+      }).join('') + '</div>';
+    }
+    inp.addEventListener('input', function () {
+      clearTimeout(timer);
+      var v = this.value.trim();
+      if (!v) { sug.innerHTML = ''; return; }
+      timer = setTimeout(function () {
+        fetch('/api/search?q=' + encodeURIComponent(v))
+          .then(function (r) { return r.json(); })
+          .then(function (j) { renderFavSug((j && j.results) || []); })
+          .catch(function () { sug.innerHTML = ''; });
+      }, 200);
+    });
+    inp.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Enter') return;
+      ev.preventDefault();
+      var first = sug.querySelector('[data-fadd-code]');
+      if (first) { first.click(); return; }
+      var v = this.value.trim();
+      if (!v) return;
+      fetch('/api/search?q=' + encodeURIComponent(v))
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          var list = (j && j.results) || [];
+          if (!list.length) { toast('‘' + v + '’ 종목을 찾지 못했어요'); return; }
+          var r = list[0];
+          if (addFav(r.code, r.name, r.market)) toast(r.name + '을 관심에 저장했어요');
+          else toast(r.name + '은 이미 관심에 있어요');
+          renderFavs();
+        })
+        .catch(function () { toast('검색에 실패했어요'); });
+    });
+  }
+
   /* 관심 종목 목록은 요소가 그대로라 한 번만 연결한다 */
   function bindFavBox() {
     $('favBody').addEventListener('click', function (ev) {
+      var fadd = ev.target.closest('[data-fadd-code]');
+      if (fadd) {
+        var code = fadd.getAttribute('data-fadd-code');
+        var name = fadd.getAttribute('data-fadd-name');
+        var mkt = fadd.getAttribute('data-fadd-mkt');
+        if (addFav(code, name, mkt)) toast(name + '을 관심에 저장했어요');
+        else toast(name + '은 이미 관심에 있어요');
+        renderFavs();
+        return;
+      }
       var del = ev.target.closest('[data-del]');
       if (del) {
         var i = Number(del.getAttribute('data-del'));
@@ -646,17 +758,7 @@
     var ft = $('favToggle');
     if (ft) ft.addEventListener('click', function () {
       if (!state.data) return;
-      var d = state.data;
-      if (isFav(d.code)) {
-        state.favs = state.favs.filter(function (f) { return f.code !== d.code; });
-        toast('관심 종목에서 뺐어요');
-      } else {
-        state.favs.push({ code: d.code, name: d.name, market: d.market });
-        toast('관심 종목에 저장했어요');
-      }
-      saveFavs();
-      renderScalp();
-      if (state.tab === 'fav') renderFavs();
+      toggleFavItem(state.data.code, state.data.name, state.data.market);
     });
   }
 
@@ -724,6 +826,11 @@
     });
 
     document.addEventListener('click', function (ev) {
+      if (ev.target.closest('[data-fav-toggle]')) {
+        if (!state.data) return;
+        toggleFavItem(state.data.code, state.data.name, state.data.market);
+        return;
+      }
       if (ev.target.closest('.sug button')) {
         var b = ev.target.closest('.sug button');
         pick(b.getAttribute('data-code'), b.getAttribute('data-name'));

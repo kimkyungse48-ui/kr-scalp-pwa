@@ -2,7 +2,7 @@
    정적 파일은 stale-while-revalidate, 화면 이동은 network-first(실패 시 캐시),
    /api/ 요청은 항상 네트워크(시세는 캐시하지 않는다).
 */
-const VERSION = 'kr-scalp-v1';
+const VERSION = 'kr-scalp-v2';
 const SHELL = [
   '/',
   '/index.html',
